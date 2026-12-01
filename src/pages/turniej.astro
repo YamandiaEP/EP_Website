@@ -4,12 +4,11 @@ import Layout from '../layouts/Layout.astro';
 const base = import.meta.env.BASE_URL;
 const strona = new URL('/turniej', Astro.site).toString();
 
-// Linki z wydarzenia na FB. Formularze: wklej pełne adresy, gdy będą —
-// puste = sekcja zapisów odsyła do wydarzenia na FB (tam są formularze).
+// Linki z wydarzenia na FB (te same formularze są podlinkowane w wydarzeniu).
 const FB_WYDARZENIE = 'https://www.facebook.com/events/s/swiateczny-turniej-siatkowki-y/1476554231294650/';
 const ZBIORKA = 'https://www.siepomaga.pl/maks-halada';
-const FORM_DRUZYNA = '';
-const FORM_INDYWIDUALNIE = '';
+const FORM_DRUZYNA = 'https://docs.google.com/forms/d/e/1FAIpQLSen_PVc37ZBcNqyhDf0IuZf-2SrfJv_iuritHXo6A3BXmvQqQ/viewform';
+const FORM_INDYWIDUALNIE = 'https://docs.google.com/forms/d/e/1FAIpQLSd584fQN7BtQAbU-nQkGuv68llmUsdDANaITtaSk6rWVt7O0Q/viewform';
 const FB_PROFIL = 'https://www.facebook.com/profile.php?id=61586164483021';
 const MAPA = 'https://www.google.com/maps/search/?api=1&query=MOSiR+Radlin';
 
@@ -283,18 +282,15 @@ const jsonLd: unknown[] = [
   </ul>
 
   <h2>Zapisy — do 15 grudnia</h2>
-  <p>
-    <strong>Masz ekipę?</strong> Zgłoś drużynę.
-    <strong>Nie masz drużyny?</strong> Zgłoś się indywidualnie — złożymy drużynę 4 kobiety + 4 mężczyzn.
-  </p>
-  {FORM_DRUZYNA || FORM_INDYWIDUALNIE ? (
-    <div class="tu-btns">
-      {FORM_DRUZYNA && <a href={FORM_DRUZYNA} target="_blank" rel="noopener" class="tu-btn tu-btn-fill">Zgłoś drużynę →</a>}
-      {FORM_INDYWIDUALNIE && <a href={FORM_INDYWIDUALNIE} target="_blank" rel="noopener" class="tu-btn tu-btn-line">Zgłoś się indywidualnie →</a>}
-    </div>
-  ) : (
-    <p>Formularze zgłoszeń znajdziesz w <a href={FB_WYDARZENIE} target="_blank" rel="noopener">wydarzeniu na Facebooku</a>.</p>
-  )}
+  <p><strong>Masz ekipę?</strong> Zgłoś drużynę:</p>
+  <div class="tu-btns">
+    <a href={FORM_DRUZYNA} target="_blank" rel="noopener" class="tu-btn tu-btn-fill">Zgłoś drużynę →</a>
+  </div>
+  <p><strong>Nie masz drużyny?</strong> Zgłoś się indywidualnie — złożymy drużynę 4 kobiety + 4 mężczyzn:</p>
+  <div class="tu-btns">
+    <a href={FORM_INDYWIDUALNIE} target="_blank" rel="noopener" class="tu-btn tu-btn-fill">Zgłoś się indywidualnie →</a>
+  </div>
+  <p>Te same formularze znajdziesz też w <a href={FB_WYDARZENIE} target="_blank" rel="noopener">wydarzeniu na Facebooku</a>.</p>
   <p class="tu-note">Z wybranymi drużynami i osobami skontaktujemy się z potwierdzeniem.</p>
 
   <h2>Kibice</h2>
