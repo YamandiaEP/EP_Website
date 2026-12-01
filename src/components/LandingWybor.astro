@@ -1,0 +1,114 @@
+---
+/**
+ * TYMCZASOWY ekran wyboru na stronie głównej (do turnieju 27.12.2026):
+ * „Góry" albo „Turniej charytatywny".
+ *
+ * Nakładka na zwykłą stronę główną, a nie osobna strona — dzięki temu
+ * yamandia.com zostaje tym samym URL-em z tą samą treścią (SEO, linki
+ * wewnętrzne, przycisk „wstecz" bez zmian). „Góry" po prostu zamyka nakładkę.
+ *
+ * Nie pokazuje się, gdy:
+ *  - ktoś już raz wybrał w tej sesji (sessionStorage),
+ *  - ktoś przyszedł na główną z innej podstrony (klik w logo itp.).
+ *
+ * Wyłączenie: w src/pages/index.astro ustaw LANDING_TURNIEJ = false
+ * (albo usuń import i ten plik).
+ */
+const base = import.meta.env.BASE_URL;
+---
+<div class="lw" id="landingWybor" role="dialog" aria-modal="true" aria-label="Wybierz, gdzie chcesz przejść">
+  <a href={`${base}turniej`} class="lw-panel lw-turniej" data-wybor="turniej">
+    <span class="lw-kicker">27.12 · MOSiR Radlin · gramy dla Maksa</span>
+    <span class="lw-title">Świąteczny<br />turniej<br />siatkówki</span>
+    <span class="lw-cta">Zobacz turniej →</span>
+  </a>
+  <a href={base} class="lw-panel lw-gory" data-wybor="gory">
+    <img src={`${base}images/sniezka.jpg`} alt="" class="lw-bg" />
+    <span class="lw-kicker">Korona Gór Polski · relacje · GPX</span>
+    <span class="lw-title">Góry</span>
+    <span class="lw-cta">Przejdź na stronę →</span>
+  </a>
+  <div class="lw-logo">
+    <img src={`${base}images/EP_logo.png`} alt="" />
+    <span>Yamandia EP</span>
+  </div>
+</div>
+
+<script is:inline>
+  // Inline i zaraz po znacznikach — decyzja zapada przed pierwszym malowaniem, bez mignięcia.
+  (function () {
+    var el = document.getElementById('landingWybor');
+    var juzWybral = false;
+    try { juzWybral = sessionStorage.getItem('landingWybor') === '1'; } catch (e) {}
+    var zWewnatrz = false;
+    try { zWewnatrz = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+    if (juzWybral || zWewnatrz) { el.remove(); return; }
+    document.documentElement.classList.add('lw-open');
+
+    function zapamietaj() { try { sessionStorage.setItem('landingWybor', '1'); } catch (e) {} }
+    el.querySelector('[data-wybor="turniej"]').addEventListener('click', zapamietaj);
+    el.querySelector('[data-wybor="gory"]').addEventListener('click', function (e) {
+      e.preventDefault();
+      zapamietaj();
+      document.documentElement.classList.remove('lw-open');
+      el.remove();
+      window.scrollTo(0, 0);
+    });
+  })();
+</script>
+
+<style>
+/* Blokada przewijania strony pod spodem, póki nakładka jest otwarta */
+:global(html.lw-open), :global(html.lw-open body) { overflow: hidden; }
+
+.lw {
+  position: fixed; inset: 0; z-index: 10000;
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: #1c1c1c;
+}
+.lw-panel {
+  position: relative; overflow: hidden; text-decoration: none;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 1rem;
+  padding: 3rem; box-sizing: border-box;
+}
+.lw-panel > span { position: relative; z-index: 1; }
+.lw-turniej { background: #6ffb75; color: #111; }
+.lw-gory { color: #f2f0eb; }
+.lw-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(0.4); transition: transform 0.6s ease, filter 0.3s;
+}
+.lw-gory:hover .lw-bg { transform: scale(1.04); filter: brightness(0.5); }
+.lw-turniej:hover { background: #63ee69; }
+
+.lw-kicker {
+  font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+  opacity: 0.75;
+}
+.lw-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase;
+  font-size: clamp(3rem, 8vw, 7.5rem); line-height: 0.88; letter-spacing: -0.02em;
+}
+.lw-cta {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.2rem;
+  letter-spacing: 0.08em; text-transform: uppercase; display: inline-flex; gap: 0.4rem; transition: gap 0.2s;
+}
+.lw-panel:hover .lw-cta { gap: 0.9rem; }
+
+.lw-logo {
+  position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 2;
+  display: flex; align-items: center; gap: 0.6rem; pointer-events: none;
+  background: #1c1c1c; color: #f2f0eb; padding: 0.5rem 1rem 0.5rem 0.6rem;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.2rem;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+}
+.lw-logo img { height: 2rem; width: auto; }
+
+@media (max-width: 768px) {
+  .lw { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .lw-panel { padding: 1.6rem 1.4rem; gap: 0.6rem; }
+  .lw-turniej { padding-top: 5rem; }
+  .lw-title { font-size: clamp(2.6rem, 13vw, 4.5rem); }
+  .lw-logo { top: 1.2rem; }
+}
+</style>

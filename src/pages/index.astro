@@ -1,6 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import LandingWybor from '../components/LandingWybor.astro';
+
+// TYMCZASOWO (turniej 27.12.2026): ekran wyboru „Góry / Turniej" na wejściu.
+// Po turnieju ustaw false — strona główna wraca do normalnej postaci.
+const LANDING_TURNIEJ = true;
 import {
   KGP_LISTA, KGP_TOTAL, KGP_WIDOKI,
   maDarmowyParking, mozliwyZPsem, maGastronomie,
@@ -86,6 +91,7 @@ function mountainSVG(seed: number) {
 ---
 
 <Layout title={metaTitle} description={metaDescription} jsonLd={jsonLd}>
+{LANDING_TURNIEJ && <LandingWybor />}
 <style>
 /* HERO */
 .hero { min-height:100vh; display:grid; grid-template-rows:1fr auto; position:relative; overflow:hidden; border-bottom:1px solid var(--border); }

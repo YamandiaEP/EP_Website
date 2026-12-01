@@ -1,0 +1,377 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const base = import.meta.env.BASE_URL;
+const strona = new URL('/turniej', Astro.site).toString();
+
+// Linki z wydarzenia na FB. Formularze: wklej pełne adresy, gdy będą —
+// puste = sekcja zapisów odsyła do wydarzenia na FB (tam są formularze).
+const FB_WYDARZENIE = 'https://www.facebook.com/events/s/swiateczny-turniej-siatkowki-y/1476554231294650/';
+const ZBIORKA = 'https://www.siepomaga.pl/maks-halada';
+const FORM_DRUZYNA = '';
+const FORM_INDYWIDUALNIE = '';
+const FB_PROFIL = 'https://www.facebook.com/profile.php?id=61586164483021';
+const MAPA = 'https://www.google.com/maps/search/?api=1&query=MOSiR+Radlin';
+
+const SLAJDY = [
+  { src: `${base}images/turniej-1.jpg`, alt: 'Charytatywny turniej siatkówki — 27.12.2026, 10:00, MOSiR Radlin. Zapisy do 15 grudnia.' },
+  { src: `${base}images/turniej-2.jpg`, alt: 'O co chodzi? Zbieramy pieniądze dla Maksa Hałady, który choruje na nowotwór mózgu.' },
+  { src: `${base}images/turniej-3.jpg`, alt: 'Zasady turnieju: 10 drużyn mixtowych, wpisowe 50 zł/os. w całości na zbiórkę.' },
+  { src: `${base}images/turniej-4.jpg`, alt: 'Graj albo kibicuj — zgłoś drużynę, zapisz się sam lub przyjdź kibicować.' },
+];
+
+const metaTitle = 'Charytatywny Turniej Siatkówki YAMANDIA — 27 grudnia, MOSiR Radlin';
+const metaDescription =
+  'Gramy dla Maksa! Charytatywny turniej siatkówki mixtów 27 grudnia 2026 w MOSiR Radlin, ' +
+  '10:00–19:00. Całe wpisowe trafia na zbiórkę siepomaga.pl dla Maksa Hałady. Zapisy do 15 grudnia.';
+
+const organizacja = {
+  '@type': 'Organization',
+  name: 'Yamandia EP',
+  url: Astro.site?.toString(),
+  sameAs: ['https://instagram.com/yamandiaep', 'https://tiktok.com/@yamandia.ep', FB_PROFIL],
+};
+
+const jsonLd: unknown[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SportsEvent',
+    name: 'Charytatywny Turniej Siatkówki – YAMANDIA | gramy dla Maksa!',
+    description: metaDescription,
+    url: strona,
+    startDate: '2026-12-27T10:00:00+01:00',
+    endDate: '2026-12-27T19:00:00+01:00',
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    sport: 'Siatkówka',
+    location: {
+      '@type': 'Place',
+      name: 'MOSiR Radlin',
+      address: { '@type': 'PostalAddress', addressLocality: 'Radlin', addressRegion: 'śląskie', addressCountry: 'PL' },
+    },
+    organizer: organizacja,
+    inLanguage: 'pl-PL',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Strona główna', item: Astro.site?.toString() },
+      { '@type': 'ListItem', position: 2, name: 'Turniej siatkówki', item: strona },
+    ],
+  },
+];
+---
+<Layout title={metaTitle} description={metaDescription} jsonLd={jsonLd} image="/og/turniej.jpg">
+<style>
+/* Kolorystyka ze slajdów turnieju (public/images/turniej-*.jpg): papier #e6e6e6,
+   grafit #1c1c1c, neonowa zieleń #6ffb75. Strona zawsze ciemna — nadpisujemy
+   zmienne motywu tylko tutaj (selektor z [data-theme] ma większą wagę niż reguła motywu z Layout.astro). */
+:global(html[data-theme]:has(.tu-page)), :global(html:has(.tu-page)) {
+  --black: #1c1c1c; --white: #f2f0eb; --grey: #262626; --mid: #333;
+  --muted: #9a9a9a; --border: #3a3a3a; --btn-hover: #ddd;
+}
+.tu-hero {
+  padding: 9rem 2rem 3rem; box-sizing: border-box;
+  position: relative; overflow: hidden;
+}
+/* Padający śnieg na całej stronie — stała warstwa nad treścią (pod nawigacją), dwie prędkości, czysty CSS */
+.tu-snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 50; }
+.tu-snow::before, .tu-snow::after {
+  content: ''; position: absolute; left: 0; right: 0; top: -600px; height: calc(100% + 600px);
+  background-repeat: repeat;
+}
+.tu-snow::before {
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, var(--white) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 140px 90px, var(--white) 50%, transparent 51%),
+    radial-gradient(2px 2px at 260px 200px, var(--white) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 80px 260px, var(--white) 50%, transparent 51%);
+  background-size: 300px 300px; opacity: 0.35;
+  animation: snieg 22s linear infinite;
+}
+.tu-snow::after {
+  background-image:
+    radial-gradient(3px 3px at 60px 120px, var(--white) 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 330px 40px, var(--white) 50%, transparent 51%),
+    radial-gradient(3px 3px at 210px 330px, var(--white) 50%, transparent 51%);
+  background-size: 420px 420px; opacity: 0.25;
+  animation: snieg 14s linear infinite;
+}
+@keyframes snieg { from { transform: translateY(0); } to { transform: translateY(600px); } }
+@media (prefers-reduced-motion: reduce) { .tu-snow::before, .tu-snow::after { animation: none; } }
+.tu-inner { max-width: calc(860px - 4rem); margin: 0 auto; position: relative; z-index: 1; }
+.tu-kicker {
+  font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.tu-kicker::before { content: ''; width: 2.5rem; height: 1px; background: var(--muted); }
+.tu-h1 {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: clamp(2.8rem, 9vw, 6.5rem); text-transform: uppercase;
+  letter-spacing: -0.02em; line-height: 0.92; color: var(--white);
+}
+/* Mikołajowa czapka na „Ś" — SVG, skaluje się z rozmiarem tytułu (em) */
+.tu-hat-letter { position: relative; display: inline-block; }
+.tu-hat {
+  position: absolute; width: 0.66em; height: 0.66em;
+  left: -0.12em; top: -0.43em; transform: rotate(-14deg); pointer-events: none;
+}
+.tu-hat .fur { fill: #f2f0eb; }
+.tu-h1-accent {
+  display: block; margin-top: 0.15em; color: #6ffb75;
+  font-size: 0.62em; letter-spacing: 0;
+}
+.tu-lead { margin-top: 1.6rem; font-size: 1.25rem; line-height: 1.6; color: var(--white); font-weight: 400; max-width: 640px; }
+
+/* Karuzela: jeden slajd na raz, wyśrodkowany; scroll-snap = natywny swipe na telefonie */
+.tu-car { max-width: 860px; margin: 0 auto; padding: 0.5rem 2rem 0; box-sizing: border-box; }
+.tu-car-track {
+  display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.tu-car-track::-webkit-scrollbar { display: none; }
+.tu-car-slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
+/* Klik w slajd → wydarzenie na FB, ale tylko z myszką. Na dotyku link jest wyłączony,
+   żeby przesuwanie palcem nie otwierało przypadkiem Facebooka (swipe dalej działa —
+   zdarzenia przechodzą do ścieżki karuzeli). */
+.tu-car-link { display: block; transition: opacity 0.2s; }
+.tu-car-link:hover { opacity: 0.9; }
+@media (hover: none), (pointer: coarse) { .tu-car-link { pointer-events: none; } }
+.tu-car-slide img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--border); box-sizing: border-box; }
+.tu-car-ui { display: flex; align-items: center; gap: 1.2rem; padding-top: 1.3rem; }
+.tu-car-btn {
+  flex: none; width: 3rem; height: 3rem; background: transparent; color: var(--white);
+  border: 1px solid var(--border); font-size: 1.2rem; cursor: pointer; transition: all 0.2s;
+}
+.tu-car-btn:hover { border-color: var(--white); }
+.tu-car-dots { display: flex; gap: 0.5rem; }
+.tu-car-dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 1px solid var(--muted); background: transparent; padding: 0; cursor: pointer; }
+.tu-car-dot.on { background: #6ffb75; border-color: #6ffb75; }
+.tu-car-bar { flex: 1; height: 2px; background: var(--border); position: relative; overflow: hidden; }
+.tu-car-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: #6ffb75; }
+.tu-car-bar span.run { animation: carBar var(--car-ms, 5000ms) linear forwards; }
+@keyframes carBar { from { width: 0; } to { width: 100%; } }
+
+.tu-body { max-width: 860px; margin: 0 auto; padding: 2.5rem 2rem 2rem; box-sizing: border-box; }
+.tu-body h2 {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: clamp(1.7rem, 4.5vw, 2.4rem); text-transform: uppercase;
+  letter-spacing: -0.01em; color: #111; margin: 3rem 0 1.8rem;
+  background: #e6e6e6; padding: 1rem 1.2rem 0.7rem; position: relative;
+}
+/* Poszarpany dół „papieru", jak przejście na slajdach */
+.tu-body h2::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 16' preserveAspectRatio='none'%3E%3Cpolygon fill='%23e6e6e6' points='0,0 21,13 35,6 47,3 55,6 71,6 88,8 99,5 112,9 120,13 128,11 147,14 166,13 173,12 193,7 199,12 220,6 230,11 246,11 259,13 281,4 290,8 305,13 312,14 334,3 345,9 355,6 362,4 368,9 378,7 397,3 412,9 432,7 438,7 449,14 463,4 484,7 506,2 528,5 539,5 560,10 568,7 584,14 591,8 607,12 616,6 630,14 638,6 658,9 673,10 682,11 688,6 700,14 721,10 730,2 737,7 749,6 758,2 777,8 797,13 803,4 820,13 826,11 838,5 856,5 872,8 880,7 887,4 895,3 910,5 920,9 941,3 954,11 971,6 977,12 998,4 1000,10 1000,0'/%3E%3C/svg%3E") no-repeat; background-size: 100% 100%;
+}
+.tu-body h2:first-child { margin-top: 0; }
+.tu-body p, .tu-body li { color: var(--white); font-size: 1.1rem; line-height: 1.75; font-weight: 300; opacity: 0.9; }
+.tu-body p { margin-bottom: 1.1rem; }
+.tu-body strong { font-weight: 600; }
+.tu-body ul, .tu-body ol { margin: 0 0 1.4rem 1.3rem; }
+.tu-body li { margin-bottom: 0.5rem; }
+.tu-body a:not(.tu-btn) { color: #6ffb75; text-decoration: underline; text-underline-offset: 3px; }
+.tu-note { color: var(--muted) !important; font-size: 0.95rem !important; }
+
+.tu-btns { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.2rem 0 1.6rem; }
+.tu-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; box-sizing: border-box;
+  padding: 1rem 1.6rem; text-decoration: none; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.1rem;
+  letter-spacing: 0.06em; text-transform: uppercase; transition: all 0.2s;
+}
+.tu-btn-fill { background: #6ffb75; color: #111; border: 1px solid #6ffb75; }
+.tu-btn-fill:hover { background: #57e45d; border-color: #57e45d; }
+.tu-btn-line { background: transparent; color: var(--white); border: 1px solid var(--border); }
+.tu-btn-line:hover { border-color: var(--white); }
+
+/* Finał strony — wydarzenie na FB */
+.tu-cta { background: #6ffb75; color: #111; margin-top: 3rem; padding: 4rem 2rem 5rem; text-align: center; box-sizing: border-box; }
+.tu-cta .tu-cta-q { color: #111; }
+.tu-cta p { color: #111 !important; opacity: 0.75; }
+.tu-cta .tu-btn-fill { background: #111; color: #f2f0eb; border-color: #111; }
+.tu-cta .tu-btn-fill:hover { background: #333; border-color: #333; }
+.tu-cta-q {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase;
+  font-size: clamp(3rem, 10vw, 6rem); line-height: 0.9; letter-spacing: -0.02em; color: var(--white);
+  margin-bottom: 1rem;
+}
+.tu-cta p { color: var(--muted); font-size: 1.1rem; margin-bottom: 2rem; }
+.tu-cta .tu-btn { font-size: 1.4rem; padding: 1.3rem 2.4rem; }
+
+@media (max-width: 768px) {
+  .tu-hero { padding: 7rem 1.3rem 2.2rem; }
+  .tu-body { padding: 2rem 1.3rem 1.5rem; }
+  .tu-car { padding: 0.5rem 1.3rem 0; }
+
+  .tu-car-ui { padding-top: 1.1rem; gap: 0.9rem; }
+  .tu-btn { width: 100%; justify-content: center; }
+  .tu-cta { padding: 3rem 1.3rem 4rem; }
+}
+</style>
+
+<div class="tu-snow" aria-hidden="true"></div>
+
+<div class="tu-hero tu-page">
+  <div class="tu-inner">
+    <div class="tu-kicker">Yamandia EP · Turniej charytatywny · 27.12</div>
+    <h1 class="tu-h1"><span class="tu-hat-letter">Ś<svg class="tu-hat" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 80 C 22 42, 44 12, 74 10 C 86 9, 93 19, 91 31 C 80 26, 70 36, 86 80 Z" fill="#e63946"/><circle class="fur" cx="91" cy="33" r="9"/><rect class="fur" x="6" y="72" width="88" height="20" rx="10"/></svg></span>wiąteczny turniej siatkówki <span class="tu-h1-accent">gramy dla Maksa!</span></h1>
+    <p class="tu-lead">
+      Charytatywny turniej siatkówki mixtów w Radlinie. Całe wpisowe trafia na zbiórkę
+      dla Maksa Hałady, chłopaka z naszego liceum. Jeden dzień, 10 drużyn, dużo siatkówki
+      i lokalna społeczność w jednym miejscu.
+    </p>
+  </div>
+</div>
+
+
+<!-- Karuzela slajdów z IG (4:5). Przewijana palcem/strzałkami, sama przesuwa się co kilka s. -->
+<section class="tu-car" aria-label="Slajdy o turnieju">
+  <div class="tu-car-track" id="carTrack">
+    {SLAJDY.map((s, i) => (
+      <figure class="tu-car-slide">
+        <a href={FB_WYDARZENIE} target="_blank" rel="noopener" class="tu-car-link" aria-label="Wydarzenie na Facebooku">
+          <img src={s.src} alt={s.alt} width="1080" height="1350" loading={i === 0 ? 'eager' : 'lazy'} />
+        </a>
+      </figure>
+    ))}
+  </div>
+  <div class="tu-car-ui">
+    <button type="button" class="tu-car-btn" id="carPrev" aria-label="Poprzedni slajd">←</button>
+    <div class="tu-car-dots" id="carDots">
+      {SLAJDY.map((_, i) => <button type="button" class="tu-car-dot" aria-label={`Slajd ${i + 1}`}></button>)}
+    </div>
+    <div class="tu-car-bar"><span id="carBar"></span></div>
+    <button type="button" class="tu-car-btn" id="carNext" aria-label="Następny slajd">→</button>
+  </div>
+</section>
+
+<div class="tu-body">
+
+  <h2>Zbiórka dla Maksa</h2>
+  <p>
+    Wpisowe to <strong>minimum 50 zł od zawodnika</strong> i w całości idzie na zbiórkę
+    na siepomaga.pl dla Maksa. Nie grasz? Możesz wesprzeć Maksa wpłatą bezpośrednio na zbiórkę.
+  </p>
+  <div class="tu-btns">
+    <a href={ZBIORKA} target="_blank" rel="noopener" class="tu-btn tu-btn-fill">Wesprzyj zbiórkę →</a>
+    <a href={MAPA} target="_blank" rel="noopener" class="tu-btn tu-btn-line">Google Maps →</a>
+  </div>
+
+  <h2>Drużyny</h2>
+  <ul>
+    <li><strong>10 drużyn mixtowych:</strong> 8 drużyn z zapisów, 1 drużyna złożona z osób zgłoszonych indywidualnie i drużyna YAMANDIA.</li>
+    <li><strong>Skład 6–8 osób</strong>, w tym minimum 2 kobiety i 2 mężczyzn.</li>
+    <li>
+      Jeśli zgłoszeń będzie więcej, decyduje kolejność zgłoszeń.
+    </li>
+  </ul>
+
+  <h2>Jak gramy</h2>
+  <ul>
+    <li>2 grupy po 5 drużyn, każdy z każdym.</li>
+    <li>Każda drużyna gra <strong>minimum 4 mecze</strong>, każdy do 1 wygranego seta.</li>
+    <li>
+      Z każdej grupy 2 najlepsze drużyny wchodzą do półfinałów:
+      1. miejsce gr. A vs 2. miejsce gr. B oraz 1. miejsce gr. B vs 2. miejsce gr. A.
+    </li>
+    <li>Mecz o 3. miejsce.</li>
+    <li><strong>Wielki finał</strong> do 2 wygranych setów.</li>
+    <li>Medale i drobne nagrody dla 3 najlepszych drużyn.</li>
+  </ul>
+
+  <h2>Zapisy — do 15 grudnia</h2>
+  <p>
+    <strong>Masz ekipę?</strong> Zgłoś drużynę.
+    <strong>Nie masz drużyny?</strong> Zgłoś się indywidualnie — złożymy drużynę 4 kobiety + 4 mężczyzn.
+  </p>
+  {FORM_DRUZYNA || FORM_INDYWIDUALNIE ? (
+    <div class="tu-btns">
+      {FORM_DRUZYNA && <a href={FORM_DRUZYNA} target="_blank" rel="noopener" class="tu-btn tu-btn-fill">Zgłoś drużynę →</a>}
+      {FORM_INDYWIDUALNIE && <a href={FORM_INDYWIDUALNIE} target="_blank" rel="noopener" class="tu-btn tu-btn-line">Zgłoś się indywidualnie →</a>}
+    </div>
+  ) : (
+    <p>Formularze zgłoszeń znajdziesz w <a href={FB_WYDARZENIE} target="_blank" rel="noopener">wydarzeniu na Facebooku</a>.</p>
+  )}
+  <p class="tu-note">Z wybranymi drużynami i osobami skontaktujemy się z potwierdzeniem.</p>
+
+  <h2>Kibice</h2>
+  <p>
+    Zapraszamy wszystkich do kibicowania i wspierania, choćby na chwilę! Każdy doping i każda wpłata
+    na zbiórkę się liczy. Cały turniej będziemy relacjonować na
+    <a href="https://instagram.com/yamandiaep" target="_blank" rel="noopener">Instagramie</a>,
+    <a href="https://tiktok.com/@yamandia.ep" target="_blank" rel="noopener">TikToku</a> i <a href={FB_PROFIL} target="_blank" rel="noopener">Facebooku</a>.
+  </p>
+  <p>Pytania? Napisz do nas na DM na <a href="https://instagram.com/yamandiaep" target="_blank" rel="noopener">Instagramie</a> lub mailowo: <a href="mailto:yamandiaep@gmail.com">yamandiaep@gmail.com</a>.</p>
+
+</div>
+
+<div class="tu-cta">
+  <div class="tu-cta-q">Wpadniecie?</div>
+  <p>Daj znać w wydarzeniu, że będziesz. Do zobaczenia 27 grudnia!</p>
+  <a href={FB_WYDARZENIE} target="_blank" rel="noopener" class="tu-btn tu-btn-fill">Wydarzenie na Facebooku →</a>
+</div>
+
+<script>
+  const track = document.getElementById('carTrack')!;
+  const slajdy = [...track.querySelectorAll<HTMLElement>('.tu-car-slide')];
+  const kropki = [...document.querySelectorAll<HTMLButtonElement>('#carDots .tu-car-dot')];
+  const pasek = document.getElementById('carBar')!;
+  const CO_ILE = 5000;
+  let biezacy = 0;
+  let timer: number | undefined;
+
+  // Ostatnia pozycja, do której da się przewinąć (na desktopie widać 3 slajdy naraz).
+  const maxIndeks = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    const i = slajdy.findIndex(s => s.offsetLeft - slajdy[0].offsetLeft >= max - 2);
+    return i === -1 ? slajdy.length - 1 : i;
+  };
+  const idzDo = (i: number) => {
+    const m = maxIndeks();
+    biezacy = i > m ? 0 : i < 0 ? m : i;
+    track.scrollTo({ left: slajdy[biezacy].offsetLeft - slajdy[0].offsetLeft });
+  };
+  const odswiezKropki = () => {
+    const x = track.scrollLeft;
+    let najblizszy = 0;
+    slajdy.forEach((s, i) => {
+      if (Math.abs(s.offsetLeft - slajdy[0].offsetLeft - x) < Math.abs(slajdy[najblizszy].offsetLeft - slajdy[0].offsetLeft - x)) najblizszy = i;
+    });
+    biezacy = Math.min(najblizszy, maxIndeks());
+    kropki.forEach((k, i) => k.classList.toggle('on', i === biezacy));
+  };
+  const start = () => {
+    stop();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    pasek.style.setProperty('--car-ms', `${CO_ILE}ms`);
+    pasek.classList.remove('run'); void pasek.offsetWidth; pasek.classList.add('run');
+    timer = window.setTimeout(() => { idzDo(biezacy + 1); start(); }, CO_ILE);
+  };
+  const stop = () => { window.clearTimeout(timer); pasek.classList.remove('run'); };
+
+  document.getElementById('carPrev')!.addEventListener('click', () => { idzDo(biezacy - 1); start(); });
+  document.getElementById('carNext')!.addEventListener('click', () => { idzDo(biezacy + 1); start(); });
+  kropki.forEach((k, i) => k.addEventListener('click', () => { idzDo(i); start(); }));
+  track.addEventListener('scroll', () => window.requestAnimationFrame(odswiezKropki), { passive: true });
+  // Ktoś ogląda / przewija palcem → nie przeskakuj mu spod ręki.
+  track.addEventListener('pointerenter', stop);
+  track.addEventListener('pointerleave', start);
+  track.addEventListener('touchstart', stop, { passive: true });
+  track.addEventListener('touchend', () => window.setTimeout(start, 3000), { passive: true });
+
+  // Kropka na każdą pozycję, do której da się przewinąć (desktop: mniej niż slajdów).
+  const ukryjZbedneKropki = () => {
+    const m = maxIndeks();
+    kropki.forEach((k, i) => { k.hidden = i > m; });
+    odswiezKropki();
+  };
+  window.addEventListener('resize', ukryjZbedneKropki);
+
+  ukryjZbedneKropki();
+  start();
+</script>
+
+</Layout>
