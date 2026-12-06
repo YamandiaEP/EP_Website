@@ -9,10 +9,10 @@
  *
  * Nie pokazuje się, gdy:
  *  - ktoś już raz wybrał w tej sesji (sessionStorage),
- *  - ktoś przyszedł na główną z innej podstrony (klik w logo itp.).
+ *  - ktoś przyszedł na główną z innej podstrony (np. „← Wszystkie szczyty").
+ * Wyjątek: `/?wybor` (logo w nawigacji) pokazuje go zawsze.
  *
- * Wyłączenie: w src/pages/index.astro ustaw LANDING_TURNIEJ = false
- * (albo usuń import i ten plik).
+ * Wyłączenie: w src/data/turniej.ts ustaw LANDING_TURNIEJ = false.
  */
 const base = import.meta.env.BASE_URL;
 ---
@@ -42,7 +42,9 @@ const base = import.meta.env.BASE_URL;
     try { juzWybral = sessionStorage.getItem('landingWybor') === '1'; } catch (e) {}
     var zWewnatrz = false;
     try { zWewnatrz = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
-    if (juzWybral || zWewnatrz) { el.remove(); return; }
+    // `?wybor` (link z logo) wymusza ekran wyboru zawsze.
+    var wymuszony = new URLSearchParams(location.search).has('wybor');
+    if (!wymuszony && (juzWybral || zWewnatrz)) { el.remove(); return; }
     document.documentElement.classList.add('lw-open');
 
     function zapamietaj() { try { sessionStorage.setItem('landingWybor', '1'); } catch (e) {} }
@@ -53,6 +55,8 @@ const base = import.meta.env.BASE_URL;
       document.documentElement.classList.remove('lw-open');
       el.remove();
       window.scrollTo(0, 0);
+      // Usuń `?wybor` z paska adresu, żeby odświeżenie nie pokazało ekranu ponownie.
+      if (wymuszony) history.replaceState(null, '', location.pathname + location.hash);
     });
   })();
 </script>

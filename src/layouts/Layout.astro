@@ -3,6 +3,7 @@ import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { getCollection } from 'astro:content';
 import { KGP_LISTA } from '../data/kgp';
+import { LANDING_TURNIEJ } from '../data/turniej';
 export interface Props {
   title?: string;
   description?: string;
@@ -309,7 +310,7 @@ footer {
 <body>
 
 <nav id="nav" class:list={[darkHero && 'nav-dark-hero']}>
-  <a href={base} class="nav-logo">
+  <a href={LANDING_TURNIEJ ? `${base}?wybor` : base} class="nav-logo">
     <img src={`${base}images/EP_logo.png`} alt="" style="height: 2.2rem; width: auto;" />
     Yamandia EP
   </a>

@@ -2,10 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import LandingWybor from '../components/LandingWybor.astro';
-
-// TYMCZASOWO (turniej 27.12.2026): ekran wyboru „Góry / Turniej" na wejściu.
-// Po turnieju ustaw false — strona główna wraca do normalnej postaci.
-const LANDING_TURNIEJ = true;
+import { LANDING_TURNIEJ } from '../data/turniej';
 import {
   KGP_LISTA, KGP_TOTAL, KGP_WIDOKI,
   maDarmowyParking, mozliwyZPsem, maGastronomie,
