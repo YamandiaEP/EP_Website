@@ -1,8 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import LandingWybor from '../components/LandingWybor.astro';
-import { LANDING_TURNIEJ } from '../data/turniej';
 import {
   KGP_LISTA, KGP_TOTAL, KGP_WIDOKI,
   maDarmowyParking, mozliwyZPsem, maGastronomie,
@@ -88,7 +86,6 @@ function mountainSVG(seed: number) {
 ---
 
 <Layout title={metaTitle} description={metaDescription} jsonLd={jsonLd}>
-{LANDING_TURNIEJ && <LandingWybor />}
 <style>
 /* HERO */
 .hero { min-height:100vh; display:grid; grid-template-rows:1fr auto; position:relative; overflow:hidden; border-bottom:1px solid var(--border); }

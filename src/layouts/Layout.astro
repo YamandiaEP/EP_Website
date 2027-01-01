@@ -3,7 +3,6 @@ import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { getCollection } from 'astro:content';
 import { KGP_LISTA } from '../data/kgp';
-import { LANDING_TURNIEJ } from '../data/turniej';
 export interface Props {
   title?: string;
   description?: string;
@@ -310,7 +309,7 @@ footer {
 <body>
 
 <nav id="nav" class:list={[darkHero && 'nav-dark-hero']}>
-  <a href={LANDING_TURNIEJ ? `${base}?wybor` : base} class="nav-logo">
+  <a href={base} class="nav-logo">
     <img src={`${base}images/EP_logo.png`} alt="" style="height: 2.2rem; width: auto;" />
     Yamandia EP
   </a>
@@ -355,7 +354,6 @@ footer {
     <li><a href={`${base}kgp/czas-przejscia`}>Czas przejścia</a></li>
     <li><a href={`${base}trasy`}>Trasy rowerowe</a></li>
     <li><a href={`${base}o-nas`}>O nas</a></li>
-    <li><a href={`${base}rabaty/maczfit`}>Kod rabatowy MaczFit</a></li>
     <li><a href={`${base}prywatnosc`}>Polityka prywatności</a></li>
   </ul>
   <div class="footer-right">

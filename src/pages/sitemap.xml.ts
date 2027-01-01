@@ -37,8 +37,6 @@ export const GET: APIRoute = async ({ site }) => {
     '/poza-kgp',
     '/trasy',
     '/o-nas',
-    '/turniej',
-    '/turniej/regulamin',
 
     // Strony zbiorcze KGP
     ...KGP_WIDOKI.map(w => `/kgp/${w.slug}`),
@@ -53,7 +51,6 @@ export const GET: APIRoute = async ({ site }) => {
     ...trasy.map(t => `/trasy/${t.id}`),
 
     // Strony pomocnicze
-    '/rabaty/maczfit',
     '/prywatnosc',
   ];
 
